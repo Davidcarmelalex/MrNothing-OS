@@ -521,7 +521,11 @@ class SQLiteOwnerEnrollmentRegistry:
         except sqlite3.Error as exc:
             # A failed PRAGMA must not leave an opened connection alive.
             if db is not None:
-                db.close()
+                try:
+                    db.close()
+                except sqlite3.Error:
+                    # Preserve the initialization failure as the primary cause.
+                    pass
             raise EnrollmentRegistryError("cannot open enrollment database") from exc
 
     @staticmethod

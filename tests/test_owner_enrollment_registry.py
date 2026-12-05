@@ -212,6 +212,18 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(opened), 1)
         self.assertTrue(opened[0].closed)
 
+    def test_failed_sqlite_pragma_preserves_error_when_close_fails(self):
+        original = sqlite3.OperationalError("simulated PRAGMA failure")
+        cleanup = sqlite3.OperationalError("simulated close failure")
+        with patch("core.owner_enrollment_registry.sqlite3.connect") as connect:
+            db = connect.return_value
+            db.execute.side_effect = original
+            db.close.side_effect = cleanup
+            with self.assertRaisesRegex(EnrollmentRegistryError, "cannot open enrollment database") as caught:
+                self.registry._connect()
+            self.assertIs(caught.exception.__cause__, original)
+            db.close.assert_called_once_with()
+
     def test_database_is_owner_only(self):
         self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o600)
 
