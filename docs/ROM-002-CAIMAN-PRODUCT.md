@@ -1,3 +1,5 @@
+> **Historical Android/AOSP track (superseded as product direction):** This document preserves the Android experiments and their test history. It does not assign the active Mr Nothing OS target or authorize a flash. The current project is a [privacy-first, non-Android Linux OS](https://github.com/Davidcarmelalex/MrNothing-OS/blob/main/README.md). No Linux handset build has been verified.
+
 # ROM-002 — Pixel product integration candidate
 
 Status: engineering source integration only; no ROM compiled or device booted.
