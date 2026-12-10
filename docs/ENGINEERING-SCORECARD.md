@@ -1,3 +1,5 @@
+> **Historical Android/AOSP track (superseded as product direction):** This document preserves the Android experiments and their test history. It does not assign the active Mr Nothing OS target or authorize a flash. The current project is a [privacy-first, non-Android Linux OS](https://github.com/Davidcarmelalex/MrNothing-OS/blob/main/README.md). No Linux handset build has been verified.
+
 ## Latest repository verification — AGENT-006B (2026-11-08)
 
 **Repository head:** `415ac44dec4f68562a8b037ea0964e6f0f5ff89b` on `feat/phase1-agentic-phone`. The complete recursive tree contains **377 entries** and is not truncated. The branch is **337 commits ahead of main and zero behind**. The latest 20 commits were inspected; the commits after source/test baseline `3fd85d22` are documentation-only. Six PRs (#1 and #3–#7) are open. PR #1 remains draft against main (337 commits, 313 changed files); PRs #3–#7 are separate draft branches. PR #1 has **zero submitted reviews and zero inline review threads**. No other PR branch was modified.
