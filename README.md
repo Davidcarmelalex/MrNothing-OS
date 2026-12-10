@@ -1,8 +1,8 @@
-> **Development status (2026-11-02):** This repository contains legacy Termux prototypes and an experimental native Android launcher on `feat/phase1-agentic-phone`. It is **not** a production-ready Android OS or verified Pixel firmware. The historical beta/version badges and one-line Termux examples below do not establish a working installer. See [the project adapter](PROJECT-ADAPTER.md), [milestone gates](docs/ENGINEERING-FACTORY-ROADMAP.md), and [current scorecard](docs/ENGINEERING-SCORECARD.md). No root, OTA, native cellular AI audio or physical Pixel validation has been demonstrated.
+> **Project scope and status:** Mr Nothing OS is an Android-based operating system project. The native launcher is its interface component; it and the legacy Termux prototypes are not the OS build. Pixel 9 Pro (`caiman`) is the current ROM target. A flashable ROM, physical-device boot, and stock recovery have not been verified. The historical `v1.0.0` release contains component archives, not a phone image. See the [project adapter](PROJECT-ADAPTER.md), [milestone gates](docs/ENGINEERING-FACTORY-ROADMAP.md), and [scorecard](docs/ENGINEERING-SCORECARD.md).
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&color=0f0f0f&height=200&section=header&text=MrNothing%20OS&fontSize=60&fontColor=7f52ff&animation=fadeIn&fontAlignY=38&desc=Autonomous%20AI%20Agent%20OS%20for%20Android%20%E2%80%94%20Runs%20Locally.%20Zero%20Cloud.%20Zero%20Cost.&descAlignY=58&descSize=16&descColor=cccccc" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=venom&color=0f0f0f&height=200&section=header&text=MrNothing%20OS&fontSize=60&fontColor=7f52ff&animation=fadeIn&fontAlignY=38&desc=Android-Based%20Operating%20System%20Project&descAlignY=58&descSize=16&descColor=cccccc" width="100%"/>
 
 <br/>
 
@@ -10,8 +10,8 @@
 
 <br/><br/>
 
-[![Status](https://img.shields.io/badge/Status-Beta-ffcc00?style=for-the-badge&logo=testinglibrary&logoColor=white)]()
-[![Version](https://img.shields.io/badge/Version-0.9.0-7f52ff?style=for-the-badge&logo=semver&logoColor=white)]()
+[![Status](https://img.shields.io/badge/Status-In%20development-ffcc00?style=for-the-badge&logo=testinglibrary&logoColor=white)]()
+[![Version](https://img.shields.io/badge/Legacy%20modules-0.9.0-7f52ff?style=for-the-badge&logo=semver&logoColor=white)]()
 [![License](https://img.shields.io/badge/License-MIT-0f0f0f?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Android](https://img.shields.io/badge/Android-Termux-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://termux.dev)
@@ -29,7 +29,7 @@
 
 ## What is MrNothing OS?
 
-**MrNothing OS** is an autonomous AI agent operating system that runs entirely on Android via Termux. No cloud dependency. No subscription fees. No data leaves your device unless you explicitly choose.
+**Mr Nothing OS** is the Android-based operating system project. Termux runs the early agent modules on stock Android; it does not install or replace the operating system.
 
 It transforms your phone from a passive consumer device into an active intelligence hub — running agents that can research, communicate, automate tasks, and execute commands 24/7.
 
@@ -141,7 +141,9 @@ modules/
 
 ---
 
-## Quick Start
+## Legacy Termux component setup
+
+These instructions run components on stock Android. They are not a ROM installer.
 
 ### Prerequisites
 
