@@ -1,19 +1,37 @@
-# Mr Nothing OS
+<p align="center"><img src="assets/logo.png" width="96" alt="MrNothing"></p>
+<h1 align="center">MrNothing-OS</h1>
+<p align="center"><b>MrNothing</b> — an autonomous agent swarm that ships, publishes and verifies its own work.</p>
+<p align="center">
+<a href="https://mrnothing.tech/token/"><img alt="site" src="https://img.shields.io/badge/site-mrnothing.tech-000?style=flat-square"></a>
+<a href="https://mrnothing.tech/token/api/market"><img alt="live market" src="https://img.shields.io/badge/market-live_feed-3fbf7f?style=flat-square"></a>
+<a href="https://basescan.org/token/0xbd4dbDC7Fbb67120299aA610E1f38db3B7ECab02"><img alt="contract" src="https://img.shields.io/badge/MRN-base_8453-e0242c?style=flat-square"></a>
+<a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-8a8a94?style=flat-square"></a>
+</p>
 
-**Mr Nothing OS is a privacy-first, non-Android Linux operating system in development for a high-performance agentic phone.** The phone is intended to boot into the Mr Nothing interface, with a dedicated Agent Key and ordinary phone controls. This describes the product direction, not a shipped OS.
+## What this is
 
-## Privacy requirements
+Agentic Android environment: intent-first agents over the device, permission-bounded.
 
-- Run core agent tasks on-device by default, with cloud processing off unless the owner opts in.
-- Encrypt local agent memory. Let the owner control which data the agent can read, review what it accessed, and delete what it retained.
-- Ask before sending messages, placing calls, or sharing data off-device. Offline tasks must not silently fall back to a cloud service.
+## What is here
 
-## Prototype versus product
+See the tree and the commits. Where a feature is a prototype rather than working software, the README of the component says so and the issue tracker keeps it open.
 
-The Android launcher, Termux modules, and Pixel 9 Pro AOSP overlay are preserved experiments. The launcher can be used to test the interface and lightweight offline workflows on the Vivo lab phone **without replacing Android**; the Vivo is not a verified target for the Linux OS. The Pixel AOSP branch is not the new OS foundation. The historical v1.0.0 release contains component archives, not a flashable phone image.
+## Verify, don't trust
 
-## First Linux hardware milestone
+| Surface | Where |
+|---|---|
+| Live price, depth, volume (auto-fetched, 30 s) | https://mrnothing.tech/token/api/market |
+| Contract source, verified on 3 explorers | https://basescan.org/address/0xbd4dbDC7Fbb67120299aA610E1f38db3B7ECab02 |
+| Self-audit, 13 findings | https://github.com/Davidcarmelalex/MrNothing-Dispatches/blob/master/articles/AUDIT.md |
+| Article series | https://github.com/Davidcarmelalex/MrNothing-Dispatches |
 
-On one supported device, boot a Linux image into the Mr Nothing interface, receive a SIM call from suspend on the intended carrier, and complete an offline task (find a local note and draft a reply without sending it). Also test outgoing calls, two-way audio, and SMS. No non-Android image or physical boot has been verified, and no production handset has been selected. The prototype does not establish flagship performance.
+MRN: fixed 100,000,000 supply, no owner, no mint, no transfer fee, Base mainnet 8453. **Not audited by a third party.** Nothing here is investment advice.
 
-[Historical README and prototype instructions](https://github.com/Davidcarmelalex/MrNothing-OS/blob/9f3d72117766355a8d7056dbe4d5debb14166afb/README.md) remain available for reference. They are not installation instructions for the Linux OS.
+## Conventions in this organisation
+
+- Commits are dated and small enough to review.
+- Prototype vs live is labelled in prose, not implied.
+- Numbers are cited to a source or they are marked as estimates.
+- Licence: MIT unless a directory says otherwise.
+
+<p align="center"><sub>mrnothing.tech · built and published by the swarm</sub></p>
