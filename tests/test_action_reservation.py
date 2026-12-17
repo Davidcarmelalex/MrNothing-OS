@@ -11,6 +11,7 @@ import unittest
 from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
@@ -1178,6 +1179,42 @@ class DurableActionReservationTests(unittest.TestCase):
         )
         self.assertFalse(retry.applied)
         self.assertEqual(retry.reason, "TERMINAL_STATE")
+
+
+
+class ActionReservationConnectionSetupFailureTests(unittest.TestCase):
+    def test_failed_pragma_preserves_original_exception_if_close_fails(self):
+        class FailingConnection:
+            row_factory = None
+            def execute(self, sql):
+                raise sqlite3.OperationalError("original setup failure")
+            def close(self):
+                raise OSError("secondary close failure")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = DurableActionReservationLedger.__new__(DurableActionReservationLedger)
+            ledger.path = os.path.join(tmp, "ledger.db")
+            ledger._busy_timeout_ms = 1000
+            with patch("core.action_reservation.sqlite3.connect", return_value=FailingConnection()):
+                with self.assertRaisesRegex(sqlite3.OperationalError, "original setup failure"):
+                    ledger._connect()
+
+    def test_failed_pragma_closes_connection(self):
+        class FailingConnection:
+            closed = False
+            row_factory = None
+            def execute(self, sql):
+                raise sqlite3.OperationalError("injected PRAGMA failure")
+            def close(self):
+                self.closed = True
+        conn = FailingConnection()
+        ledger = object.__new__(DurableActionReservationLedger)
+        ledger.path = "/unused"
+        ledger._busy_timeout_ms = 1000
+        with patch("core.action_reservation.sqlite3.connect", return_value=conn):
+            with self.assertRaisesRegex(sqlite3.OperationalError, "injected"):
+                ledger._connect()
+        self.assertTrue(conn.closed)
 
 
 if __name__ == "__main__":
