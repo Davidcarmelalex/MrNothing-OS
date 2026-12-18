@@ -61,7 +61,10 @@ class CommitBoundaryConnection:
         if statement.strip().upper() == "COMMIT":
             if mode == "after":
                 self._connection.execute(statement, *parameters)
-            Path(marker_path).write_text("ready", encoding="ascii")
+            marker = Path(marker_path)
+            pending = marker.with_suffix(".pending")
+            pending.write_text("ready", encoding="ascii")
+            pending.replace(marker)
             while True:
                 time.sleep(1)
         return self._connection.execute(statement, *parameters)
