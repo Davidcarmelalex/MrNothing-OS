@@ -1,5 +1,7 @@
 # Mr Nothing OS
 
+> **Branch scope:** On `feat/phase1-agentic-phone`, the Android engineering factory actively develops the consent-based Pixel 9 Pro launcher track described in [PROJECT-ADAPTER.md](PROJECT-ADAPTER.md). The Linux product description below remains the repository-wide direction; this branch does not change `main` or establish a flashable OS.
+
 **Mr Nothing OS is a privacy-first, non-Android Linux operating system in development for a high-performance agentic phone.** The phone is intended to boot into the Mr Nothing interface, with a dedicated Agent Key and ordinary phone controls. This describes the product direction, not a shipped OS.
 
 ## Privacy requirements
