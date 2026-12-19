@@ -1,4 +1,4 @@
-> **Historical Android/AOSP track (superseded as product direction):** This document preserves the Android experiments and their test history. It does not assign the active Mr Nothing OS target or authorize a flash. The current project is a [privacy-first, non-Android Linux OS](https://github.com/Davidcarmelalex/MrNothing-OS/blob/main/README.md). No Linux handset build has been verified.
+> **Branch-specific Android engineering track:** The owner mandate for `feat/phase1-agentic-phone` targets a consent-based Android launcher on Pixel 9 Pro (`caiman`), with AOSP/OTA investigation gated separately. The repository-wide non-Android Linux direction on `main` is unchanged. Historical evidence below is not current acceptance; no flash or production deployment is authorized.
 
 # MrNothing OS — verified engineering milestones
 
