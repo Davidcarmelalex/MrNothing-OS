@@ -58,6 +58,34 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(len(connections), 3)
         self.assertTrue(all(db.was_closed for db in connections))
 
+    def test_commit_failure_before_and_after_preserves_error(self):
+        for after in (False, True):
+            with self.subTest(after=after):
+                command_id = "fault-" + str(after)
+                original = sqlite3.OperationalError("commit acknowledgement failure")
+                class FaultConnection(sqlite3.Connection):
+                    closed = False
+                    def execute(self, sql, *args):
+                        if sql == "COMMIT":
+                            if after:
+                                super().execute(sql, *args)
+                            raise original
+                        return super().execute(sql, *args)
+                    def close(self):
+                        self.closed = True
+                        super().close()
+                db = sqlite3.connect(self.path, isolation_level=None,
+                                     factory=FaultConnection)
+                with patch.object(self.ledger, "_connect", return_value=db):
+                    with self.assertRaises(sqlite3.OperationalError) as caught:
+                        self.ledger.reserve("device", command_id, 1000)
+                self.assertTrue(db.closed)
+                reopened = DurableReplayLedger(self.path)
+                self.assertEqual(reopened.reserve("device", command_id, 1000),
+                                 not after)
+                self.assertFalse(reopened.reserve("device", command_id, 1000))
+                self.assertIs(caught.exception, original)
+
     def test_valid_battery_command(self):
         self.assertEqual(self.check().reason, "ADMITTED_NO_EXECUTION")
 

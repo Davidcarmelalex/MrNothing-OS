@@ -113,7 +113,13 @@ class DurableReplayLedger:
                 db.execute("COMMIT")
                 return True
             except Exception:
-                db.execute("ROLLBACK")
+                # A failed COMMIT acknowledgement may follow a durable commit.
+                # Never mask the primary error or report successful admission.
+                try:
+                    if db.in_transaction:
+                        db.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
                 raise
 
 
