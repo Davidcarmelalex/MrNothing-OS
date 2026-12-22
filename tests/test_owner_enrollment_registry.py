@@ -9,8 +9,9 @@ import subprocess
 import sys
 import time
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
 from pathlib import Path
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
@@ -60,7 +61,10 @@ class CommitBoundaryConnection:
         if statement.strip().upper() == "COMMIT":
             if mode == "after":
                 self._connection.execute(statement, *parameters)
-            Path(marker_path).write_text("ready", encoding="ascii")
+            marker = Path(marker_path)
+            pending = marker.with_suffix(".pending")
+            pending.write_text("ready", encoding="ascii")
+            pending.replace(marker)
             while True:
                 time.sleep(1)
         return self._connection.execute(statement, *parameters)
@@ -183,6 +187,45 @@ class RegistryTests(unittest.TestCase):
         registry.apply_signed_enrollment(self.statement(), now_epoch_ms=NOW)
         registry.initialize(explicit_first_install=False)
         self.assertEqual(registry.lookup_active_device("pixel-1").device_id, "pixel-1")
+
+    def test_failed_sqlite_pragma_closes_opened_connection(self):
+        real_connect = sqlite3.connect
+        opened = []
+
+        class FailingPragmaConnection:
+            def __init__(self, connection):
+                self.connection = connection
+                self.closed = False
+
+            def execute(self, statement, *args):
+                raise sqlite3.OperationalError("simulated PRAGMA failure")
+
+            def close(self):
+                self.closed = True
+                self.connection.close()
+
+        def connect(*args, **kwargs):
+            proxy = FailingPragmaConnection(real_connect(*args, **kwargs))
+            opened.append(proxy)
+            return proxy
+
+        with patch("core.owner_enrollment_registry.sqlite3.connect", side_effect=connect):
+            with self.assertRaisesRegex(EnrollmentRegistryError, "cannot open enrollment database"):
+                self.registry._connect()
+        self.assertEqual(len(opened), 1)
+        self.assertTrue(opened[0].closed)
+
+    def test_failed_sqlite_pragma_preserves_error_when_close_fails(self):
+        original = sqlite3.OperationalError("simulated PRAGMA failure")
+        cleanup = sqlite3.OperationalError("simulated close failure")
+        with patch("core.owner_enrollment_registry.sqlite3.connect") as connect:
+            db = connect.return_value
+            db.execute.side_effect = original
+            db.close.side_effect = cleanup
+            with self.assertRaisesRegex(EnrollmentRegistryError, "cannot open enrollment database") as caught:
+                self.registry._connect()
+            self.assertIs(caught.exception.__cause__, original)
+            db.close.assert_called_once_with()
 
     def test_database_is_owner_only(self):
         self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o600)
@@ -604,12 +647,11 @@ class RegistryTests(unittest.TestCase):
 
     def test_v1_database_migration_is_explicit_additive_and_idempotent(self):
         self.enroll()
-        db = sqlite3.connect(self.path)
-        db.execute("DROP INDEX owner_consent_replay_age")
-        db.execute("DROP TABLE owner_consent_replay")
-        db.execute("PRAGMA user_version=1")
-        db.commit()
-        db.close()
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("DROP INDEX owner_consent_replay_age")
+            db.execute("DROP TABLE owner_consent_replay")
+            db.execute("PRAGMA user_version=1")
+            db.commit()
         with self.assertRaises(EnrollmentRegistryError):
             self.registry.lookup_active_device("pixel-1")
         with self.assertRaises(EnrollmentRegistryError):
@@ -1149,11 +1191,12 @@ class RegistryTests(unittest.TestCase):
     def test_reconcile_unknown_outcome_rejects_current_row_history_mismatch(self):
         envelope = self.statement(enrollment_id="current-row-mismatch")
         outcome = self._apply_with_lost_commit_acknowledgement(envelope, mode="after")
-        with sqlite3.connect(self.path) as db:
-            db.execute(
-                "UPDATE owner_device SET transport_certificate_sha256=? WHERE device_id=?",
-                ("0" * 64, "pixel-1"),
-            )
+        with closing(sqlite3.connect(self.path)) as db:
+            with db:
+                db.execute(
+                    "UPDATE owner_device SET transport_certificate_sha256=? WHERE device_id=?",
+                    ("0" * 64, "pixel-1"),
+                )
 
         reconciliation = self.registry.reconcile_outcome_unknown(outcome)
         self.assertEqual(reconciliation.status, "UNRESOLVED")
